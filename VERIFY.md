@@ -5,11 +5,13 @@ The comparator checks selected request fields. It does not establish equality
 of the complete system prompt, tool schemas, dynamic metadata, or HTTP stack.
 
 Genuine print captures cover all 15 bundled exact model ids on **Claude Code
-2.1.326**, plus Claude Mythos 5.1 and 5.2 through explicit `--models` runs.
-The **2.1.303** TUI suite covers the 14 ids that existed then; Fable 5.2 has no
-TUI capture yet. Flag sets, caps and budgets are identical across the two
-generations; 2.1.317 moved `thinking-token-count-2026-05-13` after
-`advisor-tool-2026-03-01`, and the newer print order applies to both modes.
+2.1.333**, plus Claude Mythos 5.1 and 5.2 through explicit `--include-models`
+runs.
+The complete **2.1.333** TUI suite covers the same 15 required ids and both
+restricted-access Mythos ids. Its caps, budgets and ordered beta sets match the
+print profile with the interactive display overlay added. Claude Code 2.1.317
+moved `thinking-token-count-2026-05-13` after `advisor-tool-2026-03-01`; that
+order applies to both modes.
 The print Opus/Sonnet common base contains 16 ordered beta flags. Haiku 5.5
 sends the same set with `claude-code-20250219` fifth, adaptive thinking, and a
 128,000-token request cap. TUI adds
@@ -58,8 +60,14 @@ This starts the localhost proxy, marks it first-party for Claude, and runs tiny
 `claude -p` prompts for all 15 bundled exact ids plus `opus`, `sonnet`, `haiku`,
 and `fable`. The required ids are defined in
 [scripts/fingerprint-baseline.ts](https://github.com/AeonDave/pi-claude/blob/main/scripts/fingerprint-baseline.ts).
-Pass `--models` with the default list plus any extra id to capture a
-restricted-access model such as `claude-mythos-5-1`.
+To append the two restricted-access ids in the bundled profile, run this
+instead of the default command:
+
+```bash
+npm run capture:fingerprint -- --include-models claude-mythos-5-1,claude-mythos-5-2
+```
+
+Use `--models` only when replacing the default plan.
 
 A bare family alias follows Claude's `ANTHROPIC_DEFAULT_<FAMILY>_MODEL`
 settings on the capturing machine, so `fable` can resolve to a different
@@ -86,10 +94,16 @@ Apply the reviewed run without repeating subscription requests:
 npm run capture:fingerprint -- --reuse --apply
 ```
 
+After a capture that included the restricted ids, use the matching plan
+instead:
+
+```bash
+npm run capture:fingerprint -- --include-models claude-mythos-5-1,claude-mythos-5-2 --reuse --apply
+```
+
 `--reuse` requires the manifest's requested list to match the current capture
-plan exactly. Reuse with apply also requires complete ownership and run
-provenance. A fresh capture and apply can be run with
-`npm run capture:fingerprint -- --apply`.
+plan exactly, including `--include-models`. Reuse with apply also requires
+complete ownership and run provenance.
 
 The runtime fingerprint is written to
 `<agent dir>/claude-native/fingerprint.json`, where the agent directory is
@@ -97,6 +111,13 @@ The runtime fingerprint is written to
 does not retire a legacy fingerprint in the user's home. A newer partial
 fingerprint never inherits older exact-id beta exceptions or request caps for
 models it omitted.
+
+The complete print capture is the routine Claude update check. Follow it with
+one matching print comparison and one matching TUI comparison on a current
+flagship model. Keep the last complete TUI suite while those checks remain
+stable. Repeat the full manual TUI suite when a print value changes, a TUI-only
+comparison differs, a new exact id needs interactive evidence, or the bundled
+TUI evidence version is being advanced.
 
 ## Capture a matching pair manually
 
@@ -142,6 +163,10 @@ Terminal 2, using the provider-qualified model id:
 $env:PI_CLAUDE_NATIVE_BASE_URL="http://127.0.0.1:8118"
 pi --no-extensions -e ./src/index.ts --model claude-pro-max-native/claude-sonnet-5-5 --thinking medium -p "reply with the single word ok"
 ```
+
+The comparator also checks advertised tool names. If Pi settings enable extra
+tools that the genuine request does not expose, use `--exclude-tools` to reduce
+Pi to the shared loadout or capture Claude with an equivalent tool set.
 
 The first-party override is required on the Claude side. Without it, the proxy
 URL changes Claude's billing and beta behavior, producing a different profile

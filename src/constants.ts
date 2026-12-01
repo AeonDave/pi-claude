@@ -81,8 +81,8 @@ export const TOKEN_USER_AGENT = "axios/1.13.6";
 // so this constant must never lag the newest generation the provider exposes.
 // The one version literal that advances with a reviewed capture. Tests and
 // runtime freshness checks consume this export instead of copying the value.
-// Current evidence: `claude` 2.1.326, captured 2026-11-17.
-export const BUNDLED_CC_VERSION = "2.1.326";
+// Current evidence: `claude` 2.1.333, captured 2026-12-01.
+export const BUNDLED_CC_VERSION = "2.1.333";
 export const DEFAULT_CC_ENTRYPOINT = "sdk-cli";
 export const DEFAULT_PRINT_THINKING_DISPLAY = "omitted";
 
@@ -275,7 +275,7 @@ export function getBaseUrl(): string {
 /**
  * The `anthropic-beta` base shared verbatim by the bundled Opus 5.5 and
  * Sonnet 5.5 normal-turn captures (`claude -p`). The first-party capture proxy
- * preserves conditional beta flags. The 2.1.326 capture has a 16-flag ordered
+ * preserves conditional beta flags. The 2.1.333 capture has a 16-flag ordered
  * intersection, byte-identical since 2.1.317: the 2.1.303–2.1.308 set with
  * `thinking-token-count` moved after `advisor-tool`. Exact deviations for the other captured models live in
  * `MODEL_BETA_DELTAS`.
@@ -395,7 +395,7 @@ export const MODEL_BETA_DELTAS: Record<string, ModelBetaDelta> = {
 };
 
 /**
- * The complete 14-id Claude Code 2.1.303 TUI capture adds
+ * The complete 17-id Claude Code 2.1.333 TUI capture adds
  * `thinking-display-updates` after `thinking-binding-controls`.
  * It is a mode-wide signal applied below, including to newly-discovered
  * families.
@@ -564,7 +564,7 @@ export function getAnthropicBetaForModel(
 	}
 
 	// `modelBeta` is captured by `claude -p`. Interactive mode adds one signal on
-	// every model in the complete 14-id 2.1.303 TUI capture.
+	// every model in the complete 17-id 2.1.333 TUI capture.
 	// Treat the repeated signal as part of the mode
 	// profile so a newly-discovered family remains immediately usable.
 	if (getClaudeCodeEntrypoint(mode) === "cli") {

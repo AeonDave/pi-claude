@@ -3,7 +3,7 @@
 Pi extension providing **Claude Pro/Max Native** through Claude subscription
 OAuth. TypeScript is loaded directly by Pi through jiti; there is no build step
 or runtime dependency. Runtime floor: Pi 1.0.0. Development types target Pi
-1.6.0. Local checks use Node.js 26.3.
+1.7.0. Local checks use Node.js 26.3.
 
 Releases are distributed through GitHub. The unscoped `pi-claude` npm name
 belongs to another publisher: never publish this repository under that name.
@@ -87,19 +87,18 @@ header hook.
 
 ## Captured fingerprint
 
-The bundled print profile is Claude Code **2.1.326**: 15 exact model ids, plus
+The bundled print profile is Claude Code **2.1.333**: 15 exact model ids, plus
 Claude Mythos 5.1 and 5.2 as restricted-access ids captured through explicit
-`--models` runs, and a 16-flag common base derived from the ordered Opus/Sonnet
+`--include-models` runs, and a 16-flag common base derived from the ordered Opus/Sonnet
 intersection. Haiku 5.5 has the same flag set with its own captured order and a
 128K request cap; Fable 5.2 and Mythos 5.2 send the full base with a 128K cap.
 Exact sets, order, caps and budget profiles are pinned in
 `test/constants.test.ts`; change them only with fresh genuine captures.
 
-The complete 2.1.303 TUI suite covers the 14 exact ids that existed then; its
-sets, caps and budgets match the 2.1.326 print capture, whose newer flag order
-applies to both modes. Fable 5.2 has no TUI capture yet: its interactive header
-is the print capture plus the mode-wide overlay until a TUI suite includes it.
-The suite's captured interactive display overlay follows
+The complete 2.1.333 TUI suite covers the same 15 required exact ids plus the
+two restricted-access Mythos ids. Its sets, caps and budgets match the 2.1.333
+print capture, whose flag order applies to both modes. The suite's captured
+interactive display overlay follows
 `thinking-binding-controls-2026-08-01`. First-turn
 billing indices are `(0, 1)` for print and `(1, 1)` for TUI on every capture
 since 2.1.284, and versions at or above that floor inherit them; preserve the
@@ -141,11 +140,17 @@ guards `--reuse --apply`. TUI validation consumes manual dumps, requires all
 bundled exact ids, accepts additional clean ids, and rejects `--apply`; it does
 not drive a TUI or fake a PTY.
 
+For routine Claude patch updates, run the complete print capture plus one
+matching print and TUI comparison on a current flagship model. Repeat the full
+manual TUI suite only when print values drift, the TUI comparison differs, a
+new exact id needs TUI evidence, or the documented TUI capture version changes.
+
 Claude's `ANTHROPIC_DEFAULT_<FAMILY>_MODEL` settings can point a bare family
 alias at another family on the capturing machine. The validator accepts any
 first-party Claude wire id for an alias run and the report shows where it
 resolved; exact ids must still match exactly. Never add a locally remapped or
-restricted-access id to the default capture plan; capture it with `--models`.
+restricted-access id to the default capture plan; append it with
+`--include-models`.
 
 ## Models and discovery
 

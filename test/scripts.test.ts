@@ -182,6 +182,44 @@ test("compare never prints an unredacted authorization value", () => {
 	}
 });
 
+test("capture fingerprint help and argument errors stop before any capture", { timeout: 10_000 }, () => {
+	const isolatedHome = mkdtempSync(join(tmpdir(), "claude-native-cli-"));
+	const env = {
+		...process.env,
+		HOME: isolatedHome,
+		USERPROFILE: isolatedHome,
+		PI_CODING_AGENT_DIR: join(isolatedHome, "agent"),
+		PI_CLAUDE_NATIVE_FINGERPRINT: join(isolatedHome, "absent-fingerprint.json"),
+		PI_CLAUDE_NATIVE_MODELS_CACHE: join(isolatedHome, "absent-models.json"),
+		PI_CLAUDE_NATIVE_LIVE_DISCOVERY: "0",
+	};
+	const run = (...args: string[]) => spawnSync(process.execPath, ["--import", "tsx", CAPTURE_FINGERPRINT, ...args], {
+		cwd: process.cwd(), env, encoding: "utf8", timeout: 3_000,
+	});
+	try {
+		const help = run("--help");
+		assert.equal(help.status, 0, help.stdout + help.stderr);
+		assert.match(help.stdout, /Usage: npm run capture:fingerprint/);
+		assert.match(help.stdout, /--include-models/);
+		assert.doesNotMatch(help.stdout + help.stderr, /starting capture proxy/);
+
+		for (const [args, expected] of [
+			[["--unknown"], /unknown option/],
+			[["--models"], /--models requires a value/],
+			[["--include-models"], /--include-models requires a value/],
+			[["--include-models", "claude-mythos-5-1", "--include-models", "claude-mythos-5-2"], /--include-models may be specified only once/],
+			[["--mode", "tui", "--models", "claude-opus-5-5"], /apply only to batch captures/],
+		] as const) {
+			const result = run(...args);
+			assert.equal(result.status, 2, result.stdout + result.stderr);
+			assert.match(result.stderr, expected);
+			assert.doesNotMatch(result.stdout + result.stderr, /starting capture proxy/);
+		}
+	} finally {
+		rmSync(isolatedHome, { recursive: true, force: true });
+	}
+});
+
 test("ownerless reuse recovers a complete report but cannot apply ambiguous or incomplete evidence", { timeout: 15_000 }, () => {
 	const root = mkdtempSync(join(tmpdir(), "claude-native-reuse-"));
 	const rawDir = join(root, "captures", "fp-raw");
@@ -227,6 +265,11 @@ test("ownerless reuse recovers a complete report but cannot apply ambiguous or i
 	const reuse = (...extra: string[]) => spawnSync(process.execPath, ["--import", "tsx", join(root, "scripts", "capture-fingerprint.mjs"), "--reuse", "--models", "opus,sonnet", ...extra], {
 		cwd: process.cwd(), env, encoding: "utf8",
 	});
+	const reuseWithIncludedSonnet = (...baseModels: string[]) => spawnSync(
+		process.execPath,
+		["--import", "tsx", join(root, "scripts", "capture-fingerprint.mjs"), "--reuse", "--models", baseModels.join(","), "--include-models", "sonnet"],
+		{ cwd: process.cwd(), env, encoding: "utf8" },
+	);
 	try {
 		mkdirSync(join(root, "scripts"), { recursive: true });
 		mkdirSync(rawDir, { recursive: true });
@@ -242,6 +285,10 @@ test("ownerless reuse recovers a complete report but cannot apply ambiguous or i
 		assert.ok(existsSync(outputPath));
 		assert.match(readFileSync(join(root, "captures", "fingerprint-report.md"), "utf8"), /owners\.json unavailable; report only/);
 		assert.equal(existsSync(appliedPath), false);
+		const appendedPlan = reuseWithIncludedSonnet("opus");
+		assert.equal(appendedPlan.status, 0, appendedPlan.stdout + appendedPlan.stderr);
+		const deduplicatedPlan = reuseWithIncludedSonnet("opus", "sonnet");
+		assert.equal(deduplicatedPlan.status, 0, deduplicatedPlan.stdout + deduplicatedPlan.stderr);
 
 		const withoutOwners = reuse("--apply");
 		assert.equal(withoutOwners.status, 1, withoutOwners.stdout + withoutOwners.stderr);

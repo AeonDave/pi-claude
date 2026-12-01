@@ -19,6 +19,7 @@
  *       then auto-adopts version + per-model beta with no code edit), retiring any
  *       pre-1.5.0 ~/.pi/claude-native-fingerprint.json
  *   npm run capture:fingerprint -- --models opus,sonnet,haiku,fable
+ *   npm run capture:fingerprint -- --include-models claude-mythos-5-1,claude-mythos-5-2
  *   npm run capture:fingerprint -- --reuse                   # re-distill from the
  *       existing captures/fp-raw/ without driving `claude` again
  *
@@ -87,22 +88,55 @@ const PROXY = join(HERE, "capture-proxy.mjs");
 const PROXY_HEALTH_PATH = "/__pi_claude_capture_health";
 
 const args = process.argv.slice(2);
-const APPLY = args.includes("--apply");
-const modeIndex = args.indexOf("--mode");
-if (modeIndex >= 0 && (!args[modeIndex + 1] || args[modeIndex + 1].startsWith("--"))) {
-	console.error("! --mode requires a value (batch or tui)");
+const USAGE = `Usage: npm run capture:fingerprint -- [options]
+
+Options:
+  --apply                    Install the reviewed print fingerprint
+  --reuse                    Re-distill the existing owned print capture
+  --models <ids>             Replace the default print capture plan
+  --include-models <ids>     Append comma-separated ids to the print plan
+  --mode <batch|tui>         Capture print requests or validate manual TUI dumps
+  --capture-dir <path>       TUI dump directory (default: captures/mode-interactive)
+  --help, -h                 Show this help without starting a capture
+`;
+
+if (args.includes("--help") || args.includes("-h")) {
+	console.log(USAGE);
+	process.exit(0);
+}
+
+const flagOptions = new Set(["--apply", "--reuse"]);
+const valueOptions = new Set(["--mode", "--capture-dir", "--models", "--include-models"]);
+const seenValueOptions = new Set();
+for (let index = 0; index < args.length; index++) {
+	const arg = args[index];
+	if (flagOptions.has(arg)) continue;
+	if (valueOptions.has(arg)) {
+		if (seenValueOptions.has(arg)) {
+			console.error(`! ${arg} may be specified only once`);
+			process.exit(2);
+		}
+		seenValueOptions.add(arg);
+		const value = args[index + 1];
+		if (!value || value.startsWith("--")) {
+			console.error(`! ${arg} requires a value`);
+			process.exit(2);
+		}
+		index++;
+		continue;
+	}
+	console.error(`! unknown option: ${arg}`);
 	process.exit(2);
 }
+
+const APPLY = args.includes("--apply");
+const modeIndex = args.indexOf("--mode");
 const MODE = modeIndex >= 0 && args[modeIndex + 1] ? args[modeIndex + 1] : "batch";
 if (MODE !== "batch" && MODE !== "tui") {
 	console.error("! --mode must be batch or tui");
 	process.exit(2);
 }
 const captureDirIndex = args.indexOf("--capture-dir");
-if (captureDirIndex >= 0 && (!args[captureDirIndex + 1] || args[captureDirIndex + 1].startsWith("--"))) {
-	console.error("! --capture-dir requires a directory value");
-	process.exit(2);
-}
 const captureDirArg = captureDirIndex >= 0 && args[captureDirIndex + 1] ? args[captureDirIndex + 1] : "captures/mode-interactive";
 const TUI_MODE = MODE === "tui";
 const TUI_CAPTURE_DIR = TUI_MODE ? resolve(ROOT, captureDirArg) : null;
@@ -119,13 +153,17 @@ const REUSE = args.includes("--reuse");
 // safely refresh `modelBeta`: applying a new-version base through old built-in
 // per-model deltas would manufacture uncaptured sets for the remaining models.
 const DEFAULT_MODELS = DEFAULT_CAPTURE_MODELS.join(",");
-const modelsArg = (() => {
-	const i = args.indexOf("--models");
-	return i >= 0 && args[i + 1] ? args[i + 1] : DEFAULT_MODELS;
-})();
-const MODELS = modelsArg.split(",").map((m) => m.trim()).filter(Boolean);
+const modelsIndex = args.indexOf("--models");
+const includeModelsIndex = args.indexOf("--include-models");
+if (TUI_MODE && (modelsIndex >= 0 || includeModelsIndex >= 0)) {
+	console.error("! --models and --include-models apply only to batch captures");
+	process.exit(2);
+}
+const modelsArg = modelsIndex >= 0 ? args[modelsIndex + 1] : DEFAULT_MODELS;
+const includeModelsArg = includeModelsIndex >= 0 ? args[includeModelsIndex + 1] : "";
+const MODELS = [...new Set(`${modelsArg},${includeModelsArg}`.split(",").map((m) => m.trim()).filter(Boolean))];
 if (MODELS.length === 0 || MODELS.some((model) => !/^[a-zA-Z0-9][a-zA-Z0-9._:-]*$/.test(model))) {
-	console.error("! --models must be a comma-separated list of Claude aliases or model ids");
+	console.error("! model lists must contain comma-separated Claude aliases or model ids");
 	process.exit(2);
 }
 

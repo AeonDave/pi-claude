@@ -84,7 +84,7 @@ test("default capture covers moving aliases before every bundled exact model id"
 	assert.equal(DEFAULT_TUI_CAPTURE_MODELS.length, 15);
 	assert.equal(DEFAULT_TUI_CAPTURE_MODELS.at(-1), "claude-fable-5-2");
 	// Restricted-access ids such as claude-mythos-5-1 and claude-mythos-5-2 are
-	// captured with --models, never from the default plan that every maintainer runs.
+	// appended with --include-models, never added to the default plan every maintainer runs.
 	for (const restricted of ["claude-mythos-5-1", "claude-mythos-5-2"] as string[]) {
 		assert.ok(!(DEFAULT_CAPTURE_MODELS as readonly string[]).includes(restricted), restricted);
 	}

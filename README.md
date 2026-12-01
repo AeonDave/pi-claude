@@ -123,9 +123,9 @@ The extension also adds the billing header, available Claude account metadata,
 request ids, and captured per-model limits. System-prompt sanitization removes
 the Pi documentation paragraph that can trigger a request rejection.
 
-The print profile is captured from **Claude Code 2.1.326** across all 15
+The print profile is captured from **Claude Code 2.1.333** across all 15
 bundled exact model ids plus Claude Mythos 5.1 and 5.2 (restricted access); the
-TUI display overlay comes from the **Claude Code 2.1.303** TUI suite. The print
+TUI display overlay is confirmed by the **Claude Code 2.1.333** TUI suite. The print
 flag order, unchanged since 2.1.317, applies to both modes. First-turn billing
 indices follow the
 captured mode on Claude Code 2.1.284 or newer, only when Pi can prove the
@@ -234,7 +234,7 @@ anchor when adding a new one. See [VERIFY.md](VERIFY.md) for the full procedure.
 
 ## Development
 
-Development types target Pi 1.6.0. Local checks use Node.js 26.3.
+Development types target Pi 1.7.0. Local checks use Node.js 26.3.
 
 ```bash
 npm run typecheck
