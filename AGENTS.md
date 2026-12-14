@@ -3,7 +3,7 @@
 Pi extension providing **Claude Pro/Max Native** through Claude subscription
 OAuth. TypeScript is loaded directly by Pi through jiti; there is no build step
 or runtime dependency. Runtime floor: Pi 1.0.0. Development types target Pi
-1.7.0. Local checks use Node.js 26.3.
+1.10.0. Local checks use Node.js 26.3.
 
 Releases are distributed through GitHub. The unscoped `pi-claude` npm name
 belongs to another publisher: never publish this repository under that name.
@@ -87,7 +87,7 @@ header hook.
 
 ## Captured fingerprint
 
-The bundled print profile is Claude Code **2.1.333**: 15 exact model ids, plus
+The bundled print profile is Claude Code **2.1.346**: 15 exact model ids, plus
 Claude Mythos 5.1 and 5.2 as restricted-access ids captured through explicit
 `--include-models` runs, and a 16-flag common base derived from the ordered Opus/Sonnet
 intersection. Haiku 5.5 has the same flag set with its own captured order and a
@@ -96,7 +96,7 @@ Exact sets, order, caps and budget profiles are pinned in
 `test/constants.test.ts`; change them only with fresh genuine captures.
 
 The complete 2.1.333 TUI suite covers the same 15 required exact ids plus the
-two restricted-access Mythos ids. Its sets, caps and budgets match the 2.1.333
+two restricted-access Mythos ids. Its sets, caps and budgets match the 2.1.346
 print capture, whose flag order applies to both modes. The suite's captured
 interactive display overlay follows
 `thinking-binding-controls-2026-08-01`. First-turn

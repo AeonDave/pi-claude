@@ -1,12 +1,22 @@
 {
   "name": "pi-claude",
-  "version": "1.14.0",
+  "version": "1.15.0",
   "private": false,
   "type": "module",
   "description": "Adds a Claude Pro/Max Native provider to Pi with mode-aware Claude Code and Agent SDK wire profiles, OAuth, live model discovery, and captured request signals.",
+  "author": "AeonDave",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AeonDave/pi-claude.git"
+  },
+  "homepage": "https://github.com/AeonDave/pi-claude#readme",
+  "bugs": {
+    "url": "https://github.com/AeonDave/pi-claude/issues"
+  },
   "keywords": [
     "pi-package",
     "pi-extension",
+    "pi-coding-agent",
     "anthropic",
     "claude",
     "claude-code",
@@ -40,8 +50,8 @@
     }
   },
   "devDependencies": {
-    "@earendil-works/pi-ai": "1.7.0",
-    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
     "@types/node": "^26.0.0",
     "tsx": "^4.23.13",
     "typescript": "^5.6.0"

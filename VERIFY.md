@@ -5,7 +5,7 @@ The comparator checks selected request fields. It does not establish equality
 of the complete system prompt, tool schemas, dynamic metadata, or HTTP stack.
 
 Genuine print captures cover all 15 bundled exact model ids on **Claude Code
-2.1.333**, plus Claude Mythos 5.1 and 5.2 through explicit `--include-models`
+2.1.346**, plus Claude Mythos 5.1 and 5.2 through explicit `--include-models`
 runs.
 The complete **2.1.333** TUI suite covers the same 15 required ids and both
 restricted-access Mythos ids. Its caps, budgets and ordered beta sets match the
